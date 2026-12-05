@@ -1,18 +1,38 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from typing import Optional, List
 from datetime import datetime
 
 
 # User schemas
 class UserCreate(BaseModel):
-    name: str
+    name: str = Field(min_length=2, max_length=150)
     email: EmailStr
     password: str = Field(min_length=8)
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_length(cls, password: str) -> str:
+        if len(password.encode("utf-8")) > 72:
+            raise ValueError("Password cannot exceed 72 bytes")
+        return password
 
 
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+
+class ChangePassword(BaseModel):
+    email: EmailStr
+    current_password: str
+    new_password: str = Field(min_length=8)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password_length(cls, password: str) -> str:
+        if len(password.encode("utf-8")) > 72:
+            raise ValueError("Password cannot exceed 72 bytes")
+        return password
 
 
 class UserResponse(BaseModel):

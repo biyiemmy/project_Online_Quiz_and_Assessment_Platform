@@ -7,6 +7,9 @@ pwd_context = CryptContext(
 
 
 def hash_password(password: str) -> str:
+    if len(password.encode("utf-8")) > 72:
+        raise ValueError("Password cannot exceed 72 bytes")
+
     return pwd_context.hash(password)
 
 
@@ -14,4 +17,8 @@ def verify_password(
     plain_password: str,
     hashed_password: str
 ) -> bool:
+    if len(plain_password.encode("utf-8")) > 72:
+        return False
+
     return pwd_context.verify(plain_password, hashed_password)
+    
