@@ -1,0 +1,113 @@
+
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Text,
+    Boolean,
+    ForeignKey,
+    DateTime,
+    Float,
+    func
+)
+from sqlalchemy.orm import relationship
+
+from database import Base
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(150), nullable=False)
+    email = Column(String(150), unique=True, nullable=False, index=True)
+    password_hash = Column(String(255), nullable=False)
+
+    quizzes = relationship("Quiz", back_populates="creator")
+    attempts = relationship("QuizAttempt", back_populates="user")
+
+
+class Quiz(Base):
+    __tablename__ = "quizzes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    creator = relationship("User", back_populates="quizzes")
+    questions = relationship(
+        "Question",
+        back_populates="quiz",
+        cascade="all, delete-orphan"
+    )
+    attempts = relationship("QuizAttempt", back_populates="quiz")
+
+
+class Question(Base):
+    __tablename__ = "questions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    quiz_id = Column(Integer, ForeignKey("quizzes.id"), nullable=False)
+    question_text = Column(Text, nullable=False)
+
+    quiz = relationship("Quiz", back_populates="questions")
+    options = relationship(
+        "AnswerOption",
+        back_populates="question",
+        cascade="all, delete-orphan"
+    )
+
+
+class AnswerOption(Base):
+    __tablename__ = "answer_options"
+
+    id = Column(Integer, primary_key=True, index=True)
+    question_id = Column(
+        Integer,
+        ForeignKey("questions.id"),
+        nullable=False
+    )
+    option_text = Column(Text, nullable=False)
+    is_correct = Column(Boolean, default=False, nullable=False)
+
+    question = relationship("Question", back_populates="options")
+
+
+class QuizAttempt(Base):
+    __tablename__ = "quiz_attempts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    quiz_id = Column(Integer, ForeignKey("quizzes.id"), nullable=False)
+    score = Column(Float, nullable=True)
+    total_questions = Column(Integer, nullable=False)
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    user = relationship("User", back_populates="attempts")
+    quiz = relationship("Quiz", back_populates="attempts")
+    answers = relationship(
+        "StudentAnswer",
+        back_populates="attempt",
+        cascade="all, delete-orphan"
+    )
+
+
+class StudentAnswer(Base):
+    __tablename__ = "student_answers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    attempt_id = Column(
+        Integer,
+        ForeignKey("quiz_attempts.id"),
+        nullable=False
+    )
+    question_id = Column(Integer, ForeignKey("questions.id"), nullable=False)
+    selected_option_id = Column(
+        Integer,
+        ForeignKey("answer_options.id"),
+        nullable=False
+    )
+
+    attempt = relationship("QuizAttempt", back_populates="answers")
