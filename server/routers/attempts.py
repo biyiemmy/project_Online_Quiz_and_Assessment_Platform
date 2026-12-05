@@ -8,7 +8,8 @@ from schemas import (
     QuizQuestionResponse,
     AnswerOptionResponse,
     QuizAttemptCreate,
-    UserAttemptResponse
+    UserAttemptResponse,
+    QuizAttemptDetailResponse
 )
 
 
@@ -224,3 +225,76 @@ def get_user_attempts(
         }
         for attempt in attempts
     ]
+
+
+# Get detailed results for a quiz attempt
+@router.get(
+    "/attempts/{attempt_id}",
+    response_model=QuizAttemptDetailResponse
+)
+def get_attempt_result(
+    attempt_id: int,
+    db: Session = Depends(get_db)
+):
+    attempt = db.query(QuizAttempt).filter(
+        QuizAttempt.id == attempt_id
+    ).first()
+
+    if not attempt:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz attempt not found"
+        )
+
+    if attempt.score is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This quiz attempt has not been submitted"
+        )
+
+    answers = db.query(StudentAnswer).filter(
+        StudentAnswer.attempt_id == attempt_id
+    ).all()
+
+    answer_reviews = []
+
+    for answer in answers:
+        question = db.query(Question).filter(
+            Question.id == answer.question_id
+        ).first()
+
+        selected_option = db.query(AnswerOption).filter(
+            AnswerOption.id == answer.selected_option_id
+        ).first()
+
+        correct_option = db.query(AnswerOption).filter(
+            AnswerOption.question_id == answer.question_id,
+            AnswerOption.is_correct == True
+        ).first()
+
+        if not question or not selected_option or not correct_option:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Could not retrieve complete answer information"
+            )
+
+        answer_reviews.append({
+            "question_id": question.id,
+            "question_text": question.question_text,
+            "selected_option_id": selected_option.id,
+            "selected_option_text": selected_option.option_text,
+            "correct_option_id": correct_option.id,
+            "correct_option_text": correct_option.option_text,
+            "is_correct": selected_option.is_correct
+        })
+
+    return {
+        "id": attempt.id,
+        "quiz_id": attempt.quiz_id,
+        "quiz_title": attempt.quiz.title,
+        "user_id": attempt.user_id,
+        "score": attempt.score,
+        "total_questions": attempt.total_questions,
+        "submitted_at": attempt.submitted_at,
+        "answers": answer_reviews
+    }

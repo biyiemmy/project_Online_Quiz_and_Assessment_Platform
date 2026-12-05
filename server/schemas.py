@@ -125,3 +125,24 @@ class UserAttemptResponse(BaseModel):
     score: Optional[float] = None
     total_questions: int
     submitted_at: datetime
+
+
+class AttemptAnswerReview(BaseModel):
+    question_id: int
+    question_text: str
+    selected_option_id: int
+    selected_option_text: str
+    correct_option_id: int
+    correct_option_text: str
+    is_correct: bool
+
+
+class QuizAttemptDetailResponse(BaseModel):
+    id: int
+    quiz_id: int
+    quiz_title: str
+    user_id: int
+    score: Optional[float] = None
+    total_questions: int
+    submitted_at: datetime
+    answers: List[AttemptAnswerReview]
