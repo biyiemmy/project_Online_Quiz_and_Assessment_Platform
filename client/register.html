@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | Online Quiz and Assessment Platform</title>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="auth-layout auth-single">
+    <main class="auth-main">
+      <div class="auth-card">
+        <p class="site-name">Online Quiz and Assessment Platform</p>
+
+        <h1>Create your account</h1>
+        <p class="auth-lead">Register to access quizzes and assessments.</p>
+
+        <div id="form-alert" class="alert" role="alert" hidden></div>
+
+        <form id="register-form" novalidate>
+          <div class="field">
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name" autocomplete="name" required>
+            <p class="field-error" id="name-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" autocomplete="email" required>
+            <p class="field-error" id="email-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="new-password" required>
+            <p class="field-error" id="password-error"></p>
+          </div>
+
+          <div class="field">
+            <label for="confirm-password">Confirm password</label>
+            <input type="password" id="confirm-password" name="confirm-password" autocomplete="new-password" required>
+            <p class="field-error" id="confirm-password-error"></p>
+          </div>
+
+          <button type="submit" class="btn" id="submit-button">
+            Create account
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          Already have an account?
+          <a href="index.html">Sign in</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>
