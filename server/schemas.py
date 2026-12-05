@@ -102,8 +102,26 @@ class QuizResultResponse(BaseModel):
     id: int
     quiz_id: int
     user_id: int
-    score: float
+    score: Optional[float] = None
     total_questions: int
     submitted_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# Quiz-taking schemas
+class QuizQuestionResponse(BaseModel):
+    id: int
+    question_text: str
+    options: List[AnswerOptionResponse]
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UserAttemptResponse(BaseModel):
+    id: int
+    quiz_id: int
+    quiz_title: str
+    score: Optional[float] = None
+    total_questions: int
+    submitted_at: datetime
