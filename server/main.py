@@ -3,6 +3,7 @@ from routers.auth import router as auth_router
 from routers.quizzes import router as quizzes_router   
 from routers.questions import router as questions_router 
 from routers.attempts import router as attempts_router
+from routers import subjects
 
 
 app = FastAPI(
@@ -15,6 +16,8 @@ app.include_router(auth_router)
 app.include_router(quizzes_router)
 app.include_router(questions_router)
 app.include_router(attempts_router)
+app.include_router(subjects.router)
+
 
 @app.get("/")
 def home():

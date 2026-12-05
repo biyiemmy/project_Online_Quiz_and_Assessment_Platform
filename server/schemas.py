@@ -43,20 +43,51 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+# Subject schemas
+class SubjectCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    description: Optional[str] = None
+
+
+class SubjectUpdate(BaseModel):
+    name: Optional[str] = Field(
+        default=None,
+        min_length=2,
+        max_length=100
+    )
+    description: Optional[str] = None
+
+
+class SubjectResponse(BaseModel):
+    id: int
+    name: str
+    description: Optional[str]
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 # Quiz schemas
 class QuizCreate(BaseModel):
-    title: str
+    title: str = Field(min_length=3, max_length=200)
     description: Optional[str] = None
+    subject_id: int = Field(gt=0)
 
 
 class QuizUpdate(BaseModel):
-    title: Optional[str] = None
+    title: Optional[str] = Field(
+        default=None,
+        min_length=3,
+        max_length=200
+    )
     description: Optional[str] = None
+    subject_id: Optional[int] = Field(default=None, gt=0)
 
 
 class QuizResponse(BaseModel):
     id: int
     user_id: int
+    subject_id: int
+    subject: SubjectResponse
     title: str
     description: Optional[str]
     created_at: datetime
