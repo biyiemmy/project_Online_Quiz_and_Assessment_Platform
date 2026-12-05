@@ -4,6 +4,7 @@ from routers.quizzes import router as quizzes_router
 from routers.questions import router as questions_router 
 from routers.attempts import router as attempts_router
 from routers import subjects
+from routers.opentdb import router as opentdb_router
 
 
 app = FastAPI(
@@ -17,6 +18,7 @@ app.include_router(quizzes_router)
 app.include_router(questions_router)
 app.include_router(attempts_router)
 app.include_router(subjects.router)
+app.include_router(opentdb_router)
 
 
 @app.get("/")
