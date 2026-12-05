@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from database import get_db
-from models import Quiz, User
+from models import Quiz, User, QuizAttempt
 from schemas import QuizCreate, QuizUpdate, QuizResponse
 
 
@@ -100,6 +100,16 @@ def delete_quiz(quiz_id: int, db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Quiz not found"
+        )
+
+    existing_attempt = db.query(QuizAttempt).filter(
+        QuizAttempt.quiz_id == quiz_id
+    ).first()
+
+    if existing_attempt:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot delete a quiz that has existing attempts"
         )
 
     db.delete(quiz)

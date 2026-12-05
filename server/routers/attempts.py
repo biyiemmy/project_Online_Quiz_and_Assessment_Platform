@@ -19,6 +19,36 @@ router = APIRouter(
 )
 
 
+# Validate quiz questions before allowing an attempt
+def validate_quiz_readiness(quiz_id: int, db: Session):
+    questions = db.query(Question).filter(
+        Question.quiz_id == quiz_id
+    ).all()
+
+    if not questions:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This quiz has no questions"
+        )
+
+    for question in questions:
+        options = db.query(AnswerOption).filter(
+            AnswerOption.question_id == question.id
+        ).all()
+
+        correct_options = [
+            option for option in options if option.is_correct
+        ]
+
+        if len(options) < 2 or len(correct_options) != 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Quiz is not ready: every question must have at least two options and exactly one correct answer"
+            )
+
+    return questions
+
+
 # Start a quiz attempt
 @router.post(
     "/{quiz_id}/attempts",
@@ -50,15 +80,8 @@ def start_quiz_attempt(
             detail="User not found"
         )
 
-    total_questions = db.query(Question).filter(
-        Question.quiz_id == quiz_id
-    ).count()
-
-    if total_questions == 0:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This quiz has no questions"
-        )
+    questions = validate_quiz_readiness(quiz_id, db)
+    total_questions = len(questions)
 
     new_attempt = QuizAttempt(
         user_id=user_id,
@@ -92,9 +115,7 @@ def get_quiz_for_taking(
             detail="Quiz not found"
         )
 
-    questions = db.query(Question).filter(
-        Question.quiz_id == quiz_id
-    ).all()
+    questions = validate_quiz_readiness(quiz_id, db)
 
     quiz_questions = []
 

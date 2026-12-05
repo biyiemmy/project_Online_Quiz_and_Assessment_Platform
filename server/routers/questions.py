@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from database import get_db
-from models import Quiz, Question, AnswerOption
+from models import Quiz, Question, AnswerOption, StudentAnswer
 from schemas import (
     QuestionCreate,
     QuestionUpdate,
@@ -71,10 +71,7 @@ def get_questions(quiz_id: int, db: Session = Depends(get_db)):
 
 
 # Update a question
-@router.put(
-    "/questions/{question_id}",
-    response_model=QuestionResponse
-)
+@router.put("/questions/{question_id}", response_model=QuestionResponse)
 def update_question(
     question_id: int,
     updated_question: QuestionUpdate,
@@ -88,6 +85,16 @@ def update_question(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Question not found"
+        )
+
+    existing_answer = db.query(StudentAnswer).filter(
+        StudentAnswer.question_id == question_id
+    ).first()
+
+    if existing_answer:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot update a question that has been used in a quiz attempt"
         )
 
     update_data = updated_question.model_dump(exclude_unset=True)
@@ -120,6 +127,16 @@ def delete_question(
             detail="Question not found"
         )
 
+    existing_answer = db.query(StudentAnswer).filter(
+        StudentAnswer.question_id == question_id
+    ).first()
+
+    if existing_answer:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot delete a question that has been used in a quiz attempt"
+        )
+
     db.delete(question)
     db.commit()
 
@@ -144,6 +161,18 @@ def create_answer_option(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Question not found"
         )
+
+    if option.is_correct:
+        existing_correct_option = db.query(AnswerOption).filter(
+            AnswerOption.question_id == question_id,
+            AnswerOption.is_correct == True
+        ).first()
+
+        if existing_correct_option:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This question already has a correct answer"
+            )
 
     new_option = AnswerOption(
         question_id=question_id,
@@ -202,6 +231,29 @@ def update_answer_option(
             detail="Answer option not found"
         )
 
+    existing_answer = db.query(StudentAnswer).filter(
+        StudentAnswer.question_id == option.question_id
+    ).first()
+
+    if existing_answer:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot update answer options for a question that has been used in a quiz attempt"
+        )
+
+    if updated_option.is_correct is True:
+        existing_correct_option = db.query(AnswerOption).filter(
+            AnswerOption.question_id == option.question_id,
+            AnswerOption.is_correct == True,
+            AnswerOption.id != option_id
+        ).first()
+
+        if existing_correct_option:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This question already has a correct answer"
+            )
+
     update_data = updated_option.model_dump(exclude_unset=True)
 
     for key, value in update_data.items():
@@ -231,6 +283,28 @@ def delete_answer_option(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Answer option not found"
         )
+
+    existing_answer = db.query(StudentAnswer).filter(
+        StudentAnswer.question_id == option.question_id
+    ).first()
+
+    if existing_answer:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot delete answer options for a question that has been used in a quiz attempt"
+        )
+
+    if option.is_correct:
+        correct_options_count = db.query(AnswerOption).filter(
+            AnswerOption.question_id == option.question_id,
+            AnswerOption.is_correct == True
+        ).count()
+
+        if correct_options_count == 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot delete the only correct answer for this question"
+            )
 
     db.delete(option)
     db.commit()

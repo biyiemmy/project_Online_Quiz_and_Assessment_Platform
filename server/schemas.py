@@ -66,11 +66,15 @@ class QuizResponse(BaseModel):
 
 # Question schemas
 class QuestionCreate(BaseModel):
-    question_text: str
+    question_text: str = Field(min_length=1, max_length=2000)
 
 
 class QuestionUpdate(BaseModel):
-    question_text: Optional[str] = None
+    question_text: Optional[str] = Field(
+        default=None,
+        min_length=1,
+        max_length=2000
+    )
 
 
 class QuestionResponse(BaseModel):
@@ -83,12 +87,16 @@ class QuestionResponse(BaseModel):
 
 # Answer option schemas
 class AnswerOptionCreate(BaseModel):
-    option_text: str
+    option_text: str = Field(min_length=1, max_length=1000)
     is_correct: bool = False
 
 
 class AnswerOptionUpdate(BaseModel):
-    option_text: Optional[str] = None
+    option_text: Optional[str] = Field(
+        default=None,
+        min_length=1,
+        max_length=1000
+    )
     is_correct: Optional[bool] = None
 
 
