@@ -1,0 +1,106 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from typing import List
+
+from database import get_db
+from models import Quiz, User
+from schemas import QuizCreate, QuizUpdate, QuizResponse
+
+
+router = APIRouter(
+    prefix="/quizzes",
+    tags=["Quizzes"]
+)
+
+
+# Create a quiz
+@router.post(
+    "/",
+    response_model=QuizResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def create_quiz(
+    quiz: QuizCreate,
+    user_id: int,
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+
+    new_quiz = Quiz(
+        title=quiz.title,
+        description=quiz.description,
+        user_id=user_id
+    )
+
+    db.add(new_quiz)
+    db.commit()
+    db.refresh(new_quiz)
+
+    return new_quiz
+
+
+# Get all quizzes
+@router.get("/", response_model=List[QuizResponse])
+def get_quizzes(db: Session = Depends(get_db)):
+    return db.query(Quiz).all()
+
+
+# Get one quiz
+@router.get("/{quiz_id}", response_model=QuizResponse)
+def get_quiz(quiz_id: int, db: Session = Depends(get_db)):
+    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+
+    if not quiz:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz not found"
+        )
+
+    return quiz
+
+
+# Update a quiz
+@router.put("/{quiz_id}", response_model=QuizResponse)
+def update_quiz(
+    quiz_id: int,
+    updated_quiz: QuizUpdate,
+    db: Session = Depends(get_db)
+):
+    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+
+    if not quiz:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz not found"
+        )
+
+    update_data = updated_quiz.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(quiz, key, value)
+
+    db.commit()
+    db.refresh(quiz)
+
+    return quiz
+
+
+# Delete a quiz
+@router.delete("/{quiz_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_quiz(quiz_id: int, db: Session = Depends(get_db)):
+    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+
+    if not quiz:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz not found"
+        )
+
+    db.delete(quiz)
+    db.commit()
