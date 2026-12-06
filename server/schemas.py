@@ -71,6 +71,7 @@ class QuizCreate(BaseModel):
     title: str = Field(min_length=3, max_length=200)
     description: Optional[str] = None
     subject_id: int = Field(gt=0)
+    is_public: bool = True
 
 
 class QuizUpdate(BaseModel):
@@ -81,6 +82,7 @@ class QuizUpdate(BaseModel):
     )
     description: Optional[str] = None
     subject_id: Optional[int] = Field(default=None, gt=0)
+    is_public: Optional[bool] = None
 
 
 class QuizResponse(BaseModel):
@@ -90,6 +92,7 @@ class QuizResponse(BaseModel):
     subject: SubjectResponse
     title: str
     description: Optional[str]
+    is_public: bool
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

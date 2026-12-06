@@ -46,7 +46,8 @@ def create_quiz(
         title=quiz.title,
         description=quiz.description,
         user_id=user_id,
-        subject_id=quiz.subject_id
+        subject_id=quiz.subject_id,
+        is_public=quiz.is_public
     )
 
     db.add(new_quiz)
@@ -58,14 +59,26 @@ def create_quiz(
 
 # Get all quizzes
 @router.get("/", response_model=List[QuizResponse])
-def get_quizzes(db: Session = Depends(get_db)):
-    return db.query(Quiz).all()
+def get_quizzes(
+    user_id: int,
+    db: Session = Depends(get_db)
+):
+    return db.query(Quiz).filter(
+        (Quiz.is_public == True) | (Quiz.user_id == user_id)
+    ).all()
 
 
 # Get one quiz
 @router.get("/{quiz_id}", response_model=QuizResponse)
-def get_quiz(quiz_id: int, db: Session = Depends(get_db)):
-    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+def get_quiz(
+    quiz_id: int,
+    user_id: int,
+    db: Session = Depends(get_db)
+):
+    quiz = db.query(Quiz).filter(
+        Quiz.id == quiz_id,
+        (Quiz.is_public == True) | (Quiz.user_id == user_id)
+    ).first()
 
     if not quiz:
         raise HTTPException(

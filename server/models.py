@@ -44,6 +44,7 @@ class Quiz(Base):
     subject_id = Column(Integer, ForeignKey("subjects.id"), nullable=False)
     title = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
+    is_public = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     creator = relationship("User", back_populates="quizzes")

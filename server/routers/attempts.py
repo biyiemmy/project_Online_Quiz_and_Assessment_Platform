@@ -61,7 +61,8 @@ def start_quiz_attempt(
     db: Session = Depends(get_db)
 ):
     quiz = db.query(Quiz).filter(
-        Quiz.id == quiz_id
+        Quiz.id == quiz_id,
+        (Quiz.is_public == True) | (Quiz.user_id == user_id)
     ).first()
 
     if not quiz:
@@ -103,10 +104,12 @@ def start_quiz_attempt(
 )
 def get_quiz_for_taking(
     quiz_id: int,
+    user_id: int,
     db: Session = Depends(get_db)
 ):
     quiz = db.query(Quiz).filter(
-        Quiz.id == quiz_id
+        Quiz.id == quiz_id,
+        (Quiz.is_public == True) | (Quiz.user_id == user_id)
     ).first()
 
     if not quiz:
