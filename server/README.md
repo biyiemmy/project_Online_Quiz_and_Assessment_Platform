@@ -257,10 +257,3 @@ http://127.0.0.1:8000/docs
 ```
 
 You can use it to test registration, authentication, quiz creation, question management, quiz submissions, result reviews, and OpenTDB question imports.
-
-## Future Development
-
-- Frontend application integration
-- Additional assessment and quiz features
-- Improved authentication and authorization
-- Expanded question import capabilities
