@@ -220,3 +220,12 @@ class QuizAttemptDetailResponse(BaseModel):
     submitted_at: Optional[datetime] = None
     is_completed: bool
     answers: List[AttemptAnswerReview]
+
+
+class LeaderboardResponse(BaseModel):
+    rank: int
+    user_id: int
+    student_name: str
+    quizzes_completed: int
+    average_score: float
+    highest_score: float
