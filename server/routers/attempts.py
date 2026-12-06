@@ -1,8 +1,17 @@
+from datetime import datetime, timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Quiz, QuizAttempt, User, Question, AnswerOption, StudentAnswer
+from models import (
+    Quiz,
+    QuizAttempt,
+    User,
+    Question,
+    AnswerOption,
+    StudentAnswer
+)
 from schemas import (
     QuizResultResponse,
     QuizQuestionResponse,
@@ -84,10 +93,23 @@ def start_quiz_attempt(
     questions = validate_quiz_readiness(quiz_id, db)
     total_questions = len(questions)
 
+    # Use UTC consistently for timer calculations
+    started_at = datetime.utcnow()
+
+    expires_at = None
+
+    if quiz.duration_minutes is not None:
+        expires_at = started_at + timedelta(
+            minutes=quiz.duration_minutes
+        )
+
     new_attempt = QuizAttempt(
         user_id=user_id,
         quiz_id=quiz_id,
-        total_questions=total_questions
+        total_questions=total_questions,
+        started_at=started_at,
+        expires_at=expires_at,
+        is_completed=False
     )
 
     db.add(new_attempt)
@@ -156,28 +178,46 @@ def submit_quiz_answers(
             detail="Quiz attempt not found"
         )
 
-    if attempt.score is not None:
+    if attempt.is_completed:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This quiz attempt has already been submitted"
+            detail="This quiz attempt has already been completed"
+        )
+
+    # Enforce the backend countdown timer
+    now = datetime.utcnow()
+
+    if attempt.expires_at is not None and now >= attempt.expires_at:
+        attempt.is_completed = True
+        attempt.score = 0
+        attempt.submitted_at = now
+
+        db.commit()
+
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The quiz time has expired. Your attempt has been completed."
         )
 
     questions = db.query(Question).filter(
         Question.quiz_id == attempt.quiz_id
     ).all()
 
-    question_ids = {question.id for question in questions}
+    question_ids = {
+        question.id for question in questions
+    }
 
     submitted_question_ids = {
         answer.question_id for answer in submission.answers
     }
 
-    if (len(submission.answers) != len(question_ids)
-    or submitted_question_ids != question_ids
+    if (
+        len(submission.answers) != len(question_ids)
+        or submitted_question_ids != question_ids
     ):
         raise HTTPException(
-        status_code=status.HTTP_400_BAD_REQUEST,
-        detail="You must submit exactly one answer for every question"
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You must submit exactly one answer for every question"
         )
 
     score = 0
@@ -205,7 +245,12 @@ def submit_quiz_answers(
 
         db.add(student_answer)
 
-    attempt.score = (score / attempt.total_questions) * 100
+    attempt.score = (
+        score / attempt.total_questions
+    ) * 100
+
+    attempt.submitted_at = now
+    attempt.is_completed = True
 
     db.commit()
     db.refresh(attempt)
@@ -245,7 +290,10 @@ def get_user_attempts(
             "quiz_title": attempt.quiz.title,
             "score": attempt.score,
             "total_questions": attempt.total_questions,
-            "submitted_at": attempt.submitted_at
+            "started_at": attempt.started_at,
+            "expires_at": attempt.expires_at,
+            "submitted_at": attempt.submitted_at,
+            "is_completed": attempt.is_completed
         }
         for attempt in attempts
     ]
@@ -270,10 +318,10 @@ def get_attempt_result(
             detail="Quiz attempt not found"
         )
 
-    if attempt.score is None:
+    if not attempt.is_completed:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="This quiz attempt has not been submitted"
+            detail="This quiz attempt has not been completed"
         )
 
     answers = db.query(StudentAnswer).filter(
@@ -319,6 +367,9 @@ def get_attempt_result(
         "user_id": attempt.user_id,
         "score": attempt.score,
         "total_questions": attempt.total_questions,
+        "started_at": attempt.started_at,
+        "expires_at": attempt.expires_at,
         "submitted_at": attempt.submitted_at,
+        "is_completed": attempt.is_completed,
         "answers": answer_reviews
     }

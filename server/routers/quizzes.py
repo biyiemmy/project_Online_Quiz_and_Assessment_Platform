@@ -47,7 +47,8 @@ def create_quiz(
         description=quiz.description,
         user_id=user_id,
         subject_id=quiz.subject_id,
-        is_public=quiz.is_public
+        is_public=quiz.is_public,
+        duration_minutes=quiz.duration_minutes
     )
 
     db.add(new_quiz)

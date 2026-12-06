@@ -72,6 +72,7 @@ class QuizCreate(BaseModel):
     description: Optional[str] = None
     subject_id: int = Field(gt=0)
     is_public: bool = True
+    duration_minutes: Optional[int] = Field(default=None, gt=0)
 
 
 class QuizUpdate(BaseModel):
@@ -83,6 +84,7 @@ class QuizUpdate(BaseModel):
     description: Optional[str] = None
     subject_id: Optional[int] = Field(default=None, gt=0)
     is_public: Optional[bool] = None
+    duration_minutes: Optional[int] = Field(default=None, gt=0)
 
 
 class QuizResponse(BaseModel):
@@ -94,6 +96,7 @@ class QuizResponse(BaseModel):
     description: Optional[str]
     is_public: bool
     created_at: datetime
+    duration_minutes: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -166,7 +169,10 @@ class QuizResultResponse(BaseModel):
     user_id: int
     score: Optional[float] = None
     total_questions: int
-    submitted_at: datetime
+    started_at: datetime
+    expires_at: Optional[datetime] = None
+    submitted_at: Optional[datetime] = None
+    is_completed: bool
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -186,7 +192,10 @@ class UserAttemptResponse(BaseModel):
     quiz_title: str
     score: Optional[float] = None
     total_questions: int
-    submitted_at: datetime
+    started_at: datetime
+    expires_at: Optional[datetime] = None
+    submitted_at: Optional[datetime] = None
+    is_completed: bool
 
 
 class AttemptAnswerReview(BaseModel):
@@ -206,5 +215,8 @@ class QuizAttemptDetailResponse(BaseModel):
     user_id: int
     score: Optional[float] = None
     total_questions: int
-    submitted_at: datetime
+    started_at: datetime
+    expires_at: Optional[datetime] = None
+    submitted_at: Optional[datetime] = None
+    is_completed: bool
     answers: List[AttemptAnswerReview]

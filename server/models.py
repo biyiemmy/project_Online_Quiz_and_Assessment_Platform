@@ -45,6 +45,7 @@ class Quiz(Base):
     title = Column(String(200), nullable=False)
     description = Column(Text, nullable=True)
     is_public = Column(Boolean, default=True, nullable=False)
+    duration_minutes = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     creator = relationship("User", back_populates="quizzes")
@@ -95,7 +96,11 @@ class QuizAttempt(Base):
     quiz_id = Column(Integer, ForeignKey("quizzes.id"), nullable=False)
     score = Column(Float, nullable=True)
     total_questions = Column(Integer, nullable=False)
-    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    started_at = Column(DateTime(timezone=True), server_default=func.now())
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    submitted_at = Column(DateTime(timezone=True), nullable=True)
+    is_completed = Column(Boolean, default=False, nullable=False)
 
     user = relationship("User", back_populates="attempts")
     quiz = relationship("Quiz", back_populates="attempts")
