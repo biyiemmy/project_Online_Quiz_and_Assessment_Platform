@@ -1,3 +1,4 @@
+import random
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -10,12 +11,12 @@ from models import (
     User,
     Question,
     AnswerOption,
-    StudentAnswer
+    StudentAnswer,
+    AttemptQuestion
 )
 from schemas import (
     QuizResultResponse,
     QuizQuestionResponse,
-    AnswerOptionResponse,
     QuizAttemptCreate,
     UserAttemptResponse,
     QuizAttemptDetailResponse
@@ -91,6 +92,10 @@ def start_quiz_attempt(
         )
 
     questions = validate_quiz_readiness(quiz_id, db)
+
+    # Randomise the question order for this attempt
+    random.shuffle(questions)
+
     total_questions = len(questions)
 
     # Use UTC consistently for timer calculations
@@ -113,13 +118,25 @@ def start_quiz_attempt(
     )
 
     db.add(new_attempt)
+    db.flush()
+
+    # Save the randomised question order
+    for position, question in enumerate(questions, start=1):
+        attempt_question = AttemptQuestion(
+            attempt_id=new_attempt.id,
+            question_id=question.id,
+            position=position
+        )
+
+        db.add(attempt_question)
+
     db.commit()
     db.refresh(new_attempt)
 
     return new_attempt
 
 
-# Get questions and options for taking a quiz
+# Get questions and options for a specific quiz attempt
 @router.get(
     "/{quiz_id}/take",
     response_model=list[QuizQuestionResponse]
@@ -127,6 +144,7 @@ def start_quiz_attempt(
 def get_quiz_for_taking(
     quiz_id: int,
     user_id: int,
+    attempt_id: int,
     db: Session = Depends(get_db)
 ):
     quiz = db.query(Quiz).filter(
@@ -140,11 +158,51 @@ def get_quiz_for_taking(
             detail="Quiz not found"
         )
 
-    questions = validate_quiz_readiness(quiz_id, db)
+    attempt = db.query(QuizAttempt).filter(
+        QuizAttempt.id == attempt_id,
+        QuizAttempt.quiz_id == quiz_id,
+        QuizAttempt.user_id == user_id
+    ).first()
+
+    if not attempt:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz attempt not found"
+        )
+
+    if attempt.is_completed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This quiz attempt has already been completed"
+        )
+
+    # Retrieve the saved question order
+    attempt_questions = db.query(AttemptQuestion).filter(
+        AttemptQuestion.attempt_id == attempt_id
+    ).order_by(
+        AttemptQuestion.position
+    ).all()
+
+    if not attempt_questions:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No questions are assigned to this attempt. Please start a new attempt."
+        )
 
     quiz_questions = []
 
-    for question in questions:
+    for attempt_question in attempt_questions:
+        question = db.query(Question).filter(
+            Question.id == attempt_question.question_id,
+            Question.quiz_id == quiz_id
+        ).first()
+
+        if not question:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="An assigned quiz question could not be found"
+            )
+
         options = db.query(AnswerOption).filter(
             AnswerOption.question_id == question.id
         ).all()
@@ -199,13 +257,20 @@ def submit_quiz_answers(
             detail="The quiz time has expired. Your attempt has been completed."
         )
 
-    questions = db.query(Question).filter(
-        Question.quiz_id == attempt.quiz_id
+    # Use only questions assigned to this attempt
+    attempt_questions = db.query(AttemptQuestion).filter(
+        AttemptQuestion.attempt_id == attempt_id
     ).all()
 
     question_ids = {
-        question.id for question in questions
+        item.question_id for item in attempt_questions
     }
+
+    if not question_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No questions are assigned to this attempt"
+        )
 
     submitted_question_ids = {
         answer.question_id for answer in submission.answers
@@ -217,12 +282,18 @@ def submit_quiz_answers(
     ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You must submit exactly one answer for every question"
+            detail="You must submit exactly one answer for every assigned question"
         )
 
     score = 0
 
     for answer in submission.answers:
+        if answer.question_id not in question_ids:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Question does not belong to this attempt"
+            )
+
         option = db.query(AnswerOption).filter(
             AnswerOption.id == answer.selected_option_id,
             AnswerOption.question_id == answer.question_id

@@ -7,7 +7,8 @@ from sqlalchemy import (
     ForeignKey,
     DateTime,
     Float,
-    func
+    func,
+    UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 
@@ -109,6 +110,49 @@ class QuizAttempt(Base):
         back_populates="attempt",
         cascade="all, delete-orphan"
     )
+    
+    attempt_questions = relationship(
+        "AttemptQuestion",
+        back_populates="attempt",
+        cascade="all, delete-orphan",
+        order_by="AttemptQuestion.position"
+    )
+
+
+class AttemptQuestion(Base):
+    __tablename__ = "attempt_questions"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "attempt_id",
+            "question_id",
+            name="uq_attempt_question"
+        ),
+        UniqueConstraint(
+            "attempt_id",
+            "position",
+            name="uq_attempt_position"
+        )
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    attempt_id = Column(
+        Integer,
+        ForeignKey("quiz_attempts.id"),
+        nullable=False
+    )
+    question_id = Column(
+        Integer,
+        ForeignKey("questions.id"),
+        nullable=False
+    )
+    position = Column(Integer, nullable=False)
+
+    attempt = relationship(
+        "QuizAttempt",
+        back_populates="attempt_questions"
+    )
+    question = relationship("Question")
 
 
 class StudentAnswer(Base):
