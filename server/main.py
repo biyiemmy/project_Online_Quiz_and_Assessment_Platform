@@ -6,6 +6,7 @@ from routers.attempts import router as attempts_router
 from routers import subjects
 from routers.opentdb import router as opentdb_router
 from routers import leaderboard
+from routers import uploads
 
 
 app = FastAPI(
@@ -21,6 +22,7 @@ app.include_router(attempts_router)
 app.include_router(subjects.router)
 app.include_router(opentdb_router)
 app.include_router(leaderboard.router)
+app.include_router(uploads.router)
 
 
 @app.get("/")
