@@ -8,6 +8,7 @@ from schemas import (
     QuestionCreate,
     QuestionUpdate,
     QuestionResponse,
+    QuestionWithOptionsResponse,
     AnswerOptionCreate,
     AnswerOptionResponse,
     AnswerOptionUpdate
@@ -20,10 +21,10 @@ router = APIRouter(
 )
 
 
-# Create a question
+# Create a question with all its answer options
 @router.post(
     "/{quiz_id}/questions",
-    response_model=QuestionResponse,
+    response_model=QuestionWithOptionsResponse,
     status_code=status.HTTP_201_CREATED
 )
 def create_question(
@@ -39,16 +40,44 @@ def create_question(
             detail="Quiz not found"
         )
 
-    new_question = Question(
-        quiz_id=quiz_id,
-        question_text=question.question_text
-    )
+    try:
+        new_question = Question(
+            quiz_id=quiz_id,
+            question_text=question.question_text,
+            question_type=question.question_type
+        )
 
-    db.add(new_question)
-    db.commit()
-    db.refresh(new_question)
+        db.add(new_question)
+        db.flush()
 
-    return new_question
+        new_options = [
+            AnswerOption(
+                question_id=new_question.id,
+                option_text=option.option_text,
+                is_correct=option.is_correct
+            )
+            for option in question.options
+        ]
+
+        db.add_all(new_options)
+        db.commit()
+
+        db.refresh(new_question)
+
+        for option in new_options:
+            db.refresh(option)
+
+        return {
+            "id": new_question.id,
+            "quiz_id": new_question.quiz_id,
+            "question_text": new_question.question_text,
+            "question_type": new_question.question_type,
+            "options": new_options
+        }
+
+    except Exception:
+        db.rollback()
+        raise
 
 
 # Get all questions in a quiz
@@ -99,6 +128,21 @@ def update_question(
 
     update_data = updated_question.model_dump(exclude_unset=True)
 
+    if (
+        update_data.get("question_type") == "single_choice"
+        and question.question_type != "single_choice"
+    ):
+        correct_options_count = db.query(AnswerOption).filter(
+            AnswerOption.question_id == question_id,
+            AnswerOption.is_correct == True
+        ).count()
+
+        if correct_options_count > 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Remove extra correct answers before changing to single-choice"
+            )
+    
     for key, value in update_data.items():
         setattr(question, key, value)
 
@@ -162,7 +206,7 @@ def create_answer_option(
             detail="Question not found"
         )
 
-    if option.is_correct:
+    if option.is_correct and question.question_type == "single_choice":
         existing_correct_option = db.query(AnswerOption).filter(
             AnswerOption.question_id == question_id,
             AnswerOption.is_correct == True
@@ -171,7 +215,7 @@ def create_answer_option(
         if existing_correct_option:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="This question already has a correct answer"
+                detail="Single-choice questions can only have one correct answer"
             )
 
     new_option = AnswerOption(
@@ -241,7 +285,14 @@ def update_answer_option(
             detail="Cannot update answer options for a question that has been used in a quiz attempt"
         )
 
-    if updated_option.is_correct is True:
+    question = db.query(Question).filter(
+        Question.id == option.question_id
+    ).first()
+
+    if (
+        updated_option.is_correct is True
+        and question.question_type == "single_choice"
+    ):
         existing_correct_option = db.query(AnswerOption).filter(
             AnswerOption.question_id == option.question_id,
             AnswerOption.is_correct == True,
@@ -251,7 +302,7 @@ def update_answer_option(
         if existing_correct_option:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="This question already has a correct answer"
+                detail="Single-choice questions can only have one correct answer"
             )
 
     update_data = updated_option.model_dump(exclude_unset=True)

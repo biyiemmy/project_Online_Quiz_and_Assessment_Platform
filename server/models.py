@@ -65,6 +65,12 @@ class Question(Base):
     id = Column(Integer, primary_key=True, index=True)
     quiz_id = Column(Integer, ForeignKey("quizzes.id"), nullable=False)
     question_text = Column(Text, nullable=False)
+    question_type = Column(
+        String(30),
+        default="single_choice",
+        server_default="single_choice",
+        nullable=False
+    )
 
     quiz = relationship("Quiz", back_populates="questions")
     options = relationship(

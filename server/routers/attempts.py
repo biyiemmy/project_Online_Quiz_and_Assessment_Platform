@@ -50,10 +50,22 @@ def validate_quiz_readiness(quiz_id: int, db: Session):
             option for option in options if option.is_correct
         ]
 
-        if len(options) < 2 or len(correct_options) != 1:
+        if len(options) < 2:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Quiz is not ready: every question must have at least two options and exactly one correct answer"
+                detail="Quiz is not ready: every question must have at least two options"
+            )
+
+        if question.question_type == "single_choice" and len(correct_options) != 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Single-choice questions must have exactly one correct answer"
+            )
+
+        if question.question_type == "multiple_choice" and len(correct_options) < 2:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Multiple-choice questions must have at least two correct answers"
             )
 
     return questions
@@ -210,6 +222,7 @@ def get_quiz_for_taking(
         quiz_questions.append({
             "id": question.id,
             "question_text": question.question_text,
+            "question_type": question.question_type,
             "options": options
         })
 
@@ -294,27 +307,68 @@ def submit_quiz_answers(
                 detail="Question does not belong to this attempt"
             )
 
-        option = db.query(AnswerOption).filter(
-            AnswerOption.id == answer.selected_option_id,
-            AnswerOption.question_id == answer.question_id
+        question = db.query(Question).filter(
+            Question.id == answer.question_id,
+            Question.quiz_id == attempt.quiz_id
         ).first()
 
-        if not option:
+        if not question:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid answer option"
+                detail="Question not found"
             )
 
-        if option.is_correct:
+        selected_option_ids = answer.selected_option_ids
+
+        # Validate the number of selected answers
+        if question.question_type == "single_choice" and len(selected_option_ids) != 1:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Single-choice questions require exactly one answer"
+            )
+
+        if question.question_type == "multiple_choice" and len(selected_option_ids) < 2:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Multiple-choice questions require at least two answers"
+            )
+
+        # Retrieve selected options belonging to this question
+        selected_options = db.query(AnswerOption).filter(
+            AnswerOption.id.in_(selected_option_ids),
+            AnswerOption.question_id == answer.question_id
+        ).all()
+
+        if len(selected_options) != len(selected_option_ids):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="One or more selected options are invalid"
+            )
+
+        # Retrieve all correct options
+        correct_option_ids = {
+            option.id
+            for option in db.query(AnswerOption).filter(
+                AnswerOption.question_id == answer.question_id,
+                AnswerOption.is_correct == True
+            ).all()
+        }
+
+        selected_ids = set(selected_option_ids)
+
+        # Award one point only when all correct options are selected
+        if selected_ids == correct_option_ids:
             score += 1
 
-        student_answer = StudentAnswer(
-            attempt_id=attempt_id,
-            question_id=answer.question_id,
-            selected_option_id=answer.selected_option_id
-        )
+        # Save every selected option
+        for option_id in selected_option_ids:
+            student_answer = StudentAnswer(
+                attempt_id=attempt_id,
+                question_id=answer.question_id,
+                selected_option_id=option_id
+            )
 
-        db.add(student_answer)
+            db.add(student_answer)
 
     attempt.score = (
         score / attempt.total_questions
@@ -395,40 +449,69 @@ def get_attempt_result(
             detail="This quiz attempt has not been completed"
         )
 
-    answers = db.query(StudentAnswer).filter(
-        StudentAnswer.attempt_id == attempt_id
+    # Retrieve questions assigned to this attempt
+    attempt_questions = db.query(AttemptQuestion).filter(
+        AttemptQuestion.attempt_id == attempt_id
+    ).order_by(
+        AttemptQuestion.position
     ).all()
 
     answer_reviews = []
 
-    for answer in answers:
+    for attempt_question in attempt_questions:
         question = db.query(Question).filter(
-            Question.id == answer.question_id
+            Question.id == attempt_question.question_id
         ).first()
 
-        selected_option = db.query(AnswerOption).filter(
-            AnswerOption.id == answer.selected_option_id
-        ).first()
-
-        correct_option = db.query(AnswerOption).filter(
-            AnswerOption.question_id == answer.question_id,
-            AnswerOption.is_correct == True
-        ).first()
-
-        if not question or not selected_option or not correct_option:
+        if not question:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Could not retrieve complete answer information"
+                detail="Could not retrieve question information"
             )
+
+        # Retrieve all selected answers for this question
+        student_answers = db.query(StudentAnswer).filter(
+            StudentAnswer.attempt_id == attempt_id,
+            StudentAnswer.question_id == question.id
+        ).all()
+
+        selected_option_ids = [
+            answer.selected_option_id
+            for answer in student_answers
+        ]
+
+        selected_options = db.query(AnswerOption).filter(
+            AnswerOption.id.in_(selected_option_ids),
+            AnswerOption.question_id == question.id
+        ).all() if selected_option_ids else []
+
+        # Retrieve all correct options
+        correct_options = db.query(AnswerOption).filter(
+            AnswerOption.question_id == question.id,
+            AnswerOption.is_correct == True
+        ).all()
+
+        correct_option_ids = [
+            option.id for option in correct_options
+        ]
+
+        # Compare the complete selected and correct answer sets
+        is_correct = (
+            set(selected_option_ids) == set(correct_option_ids)
+        )
 
         answer_reviews.append({
             "question_id": question.id,
             "question_text": question.question_text,
-            "selected_option_id": selected_option.id,
-            "selected_option_text": selected_option.option_text,
-            "correct_option_id": correct_option.id,
-            "correct_option_text": correct_option.option_text,
-            "is_correct": selected_option.is_correct
+            "selected_option_ids": selected_option_ids,
+            "selected_option_texts": [
+                option.option_text for option in selected_options
+            ],
+            "correct_option_ids": correct_option_ids,
+            "correct_option_texts": [
+                option.option_text for option in correct_options
+            ],
+            "is_correct": is_correct
         })
 
     return {

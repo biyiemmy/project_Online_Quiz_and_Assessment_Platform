@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
-from typing import Optional, List
+from typing import Optional, List, Literal
 from datetime import datetime
 
 
@@ -101,9 +101,38 @@ class QuizResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class AnswerOptionCreate(BaseModel):
+    option_text: str = Field(min_length=1, max_length=1000)
+    is_correct: bool = False
+
+
 # Question schemas
 class QuestionCreate(BaseModel):
     question_text: str = Field(min_length=1, max_length=2000)
+    question_type: Literal["single_choice", "multiple_choice"] = "single_choice"
+    options: List[AnswerOptionCreate] = Field(min_length=2)
+
+    @field_validator("options")
+    @classmethod
+    def validate_correct_options(
+        cls,
+        options: List[AnswerOptionCreate],
+        info
+    ) -> List[AnswerOptionCreate]:
+        question_type = info.data.get("question_type", "single_choice")
+        correct_count = sum(option.is_correct for option in options)
+
+        if question_type == "single_choice" and correct_count != 1:
+            raise ValueError(
+                "Single-choice questions must have exactly one correct option"
+            )
+
+        if question_type == "multiple_choice" and correct_count < 2:
+            raise ValueError(
+                "Multiple-choice questions must have at least two correct options"
+            )
+
+        return options
 
 
 class QuestionUpdate(BaseModel):
@@ -112,22 +141,23 @@ class QuestionUpdate(BaseModel):
         min_length=1,
         max_length=2000
     )
+    question_type: Optional[Literal["single_choice", "multiple_choice"]] = None
 
 
 class QuestionResponse(BaseModel):
     id: int
     quiz_id: int
     question_text: str
+    question_type: Literal["single_choice", "multiple_choice"]
 
     model_config = ConfigDict(from_attributes=True)
 
 
+class QuestionWithOptionsResponse(QuestionResponse):
+    options: List[AnswerOptionResponse]
+    
+
 # Answer option schemas
-class AnswerOptionCreate(BaseModel):
-    option_text: str = Field(min_length=1, max_length=1000)
-    is_correct: bool = False
-
-
 class AnswerOptionUpdate(BaseModel):
     option_text: Optional[str] = Field(
         default=None,
@@ -148,19 +178,22 @@ class AnswerOptionResponse(BaseModel):
 # Quiz attempt schemas
 class StudentAnswerCreate(BaseModel):
     question_id: int
-    selected_option_id: int
+    selected_option_ids: List[int] = Field(min_length=1)
+
+    @field_validator("selected_option_ids")
+    @classmethod
+    def validate_unique_options(cls, option_ids: List[int]) -> List[int]:
+        if len(option_ids) != len(set(option_ids)):
+            raise ValueError("Duplicate answer options are not allowed")
+        return option_ids
 
 
 class QuizAttemptCreate(BaseModel):
     answers: List[StudentAnswerCreate]
 
-
 class StudentAnswerResponse(BaseModel):
-    id: int
     question_id: int
-    selected_option_id: int
-
-    model_config = ConfigDict(from_attributes=True)
+    selected_option_ids: List[int]
 
 
 class QuizResultResponse(BaseModel):
@@ -181,6 +214,7 @@ class QuizResultResponse(BaseModel):
 class QuizQuestionResponse(BaseModel):
     id: int
     question_text: str
+    question_type: Literal["single_choice", "multiple_choice"]
     options: List[AnswerOptionResponse]
 
     model_config = ConfigDict(from_attributes=True)
@@ -201,10 +235,10 @@ class UserAttemptResponse(BaseModel):
 class AttemptAnswerReview(BaseModel):
     question_id: int
     question_text: str
-    selected_option_id: int
-    selected_option_text: str
-    correct_option_id: int
-    correct_option_text: str
+    selected_option_ids: List[int]
+    selected_option_texts: List[str]
+    correct_option_ids: List[int]
+    correct_option_texts: List[str]
     is_correct: bool
 
 
