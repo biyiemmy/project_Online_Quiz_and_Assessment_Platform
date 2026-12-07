@@ -18,6 +18,7 @@ from schemas import (
     QuizResultResponse,
     QuizQuestionResponse,
     QuizAttemptCreate,
+    AutoSaveAnswer,
     UserAttemptResponse,
     QuizAttemptDetailResponse
 )
@@ -237,6 +238,183 @@ def get_quiz_for_taking(
     return quiz_questions
 
 
+
+# Retrieve auto-saved answers for a quiz attempt
+@router.get("/attempts/{attempt_id}/answers")
+def get_autosaved_answers(
+    attempt_id: int,
+    user_id: int,
+    db: Session = Depends(get_db)
+):
+    attempt = db.query(QuizAttempt).filter(
+        QuizAttempt.id == attempt_id,
+        QuizAttempt.user_id == user_id
+    ).first()
+
+    if not attempt:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz attempt not found"
+        )
+
+    if attempt.is_completed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This quiz attempt has already been completed"
+        )
+
+    # Enforce the backend countdown timer
+    now = datetime.utcnow()
+
+    if attempt.expires_at is not None and now >= attempt.expires_at:
+        attempt.is_completed = True
+        attempt.score = 0
+        attempt.submitted_at = now
+        db.commit()
+
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The quiz time has expired. Your attempt has been completed."
+        )
+
+    # Include every assigned question, even unanswered ones
+    attempt_questions = db.query(AttemptQuestion).filter(
+        AttemptQuestion.attempt_id == attempt_id
+    ).order_by(
+        AttemptQuestion.position
+    ).all()
+
+    saved_answers = {
+        item.question_id: []
+        for item in attempt_questions
+    }
+
+    # Retrieve saved selections
+    student_answers = db.query(StudentAnswer).filter(
+        StudentAnswer.attempt_id == attempt_id
+    ).order_by(
+        StudentAnswer.id
+    ).all()
+
+    for answer in student_answers:
+        if answer.question_id in saved_answers:
+            saved_answers[answer.question_id].append(
+                answer.selected_option_id
+            )
+
+    return {
+        "attempt_id": attempt_id,
+        "answers": [
+            {
+                "question_id": question_id,
+                "selected_option_ids": option_ids
+            }
+            for question_id, option_ids in saved_answers.items()
+        ]
+    }
+
+
+# Auto-save a student's answer
+@router.put("/attempts/{attempt_id}/answers")
+def autosave_quiz_answer(
+    attempt_id: int,
+    answer: AutoSaveAnswer,
+    user_id: int,
+    db: Session = Depends(get_db)
+):
+    attempt = db.query(QuizAttempt).filter(
+        QuizAttempt.id == attempt_id,
+        QuizAttempt.user_id == user_id
+    ).first()
+
+    if not attempt:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz attempt not found"
+        )
+
+    if attempt.is_completed:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This quiz attempt has already been completed"
+        )
+
+    now = datetime.utcnow()
+
+    if attempt.expires_at is not None and now >= attempt.expires_at:
+        attempt.is_completed = True
+        attempt.score = 0
+        attempt.submitted_at = now
+        db.commit()
+
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The quiz time has expired. Your attempt has been completed."
+        )
+
+    # Ensure the question belongs to this attempt
+    assigned_question = db.query(AttemptQuestion).filter(
+        AttemptQuestion.attempt_id == attempt_id,
+        AttemptQuestion.question_id == answer.question_id
+    ).first()
+
+    if not assigned_question:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Question does not belong to this attempt"
+        )
+
+    question = db.query(Question).filter(
+        Question.id == answer.question_id,
+        Question.quiz_id == attempt.quiz_id
+    ).first()
+
+    if not question:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Question not found"
+        )
+
+    # Validate selected options
+    if answer.selected_option_ids:
+        selected_options = db.query(AnswerOption).filter(
+            AnswerOption.id.in_(answer.selected_option_ids),
+            AnswerOption.question_id == answer.question_id
+        ).all()
+
+        if len(selected_options) != len(answer.selected_option_ids):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="One or more selected options are invalid"
+            )
+
+    # Remove previously saved answers for this question
+    db.query(StudentAnswer).filter(
+        StudentAnswer.attempt_id == attempt_id,
+        StudentAnswer.question_id == answer.question_id
+    ).delete(synchronize_session=False)
+
+    # Save the current selections
+    for option_id in answer.selected_option_ids:
+        db.add(
+            StudentAnswer(
+                attempt_id=attempt_id,
+                question_id=answer.question_id,
+                selected_option_id=option_id
+            )
+        )
+
+    db.commit()
+
+    return {
+        "message": "Answer saved successfully",
+        "attempt_id": attempt_id,
+        "question_id": answer.question_id,
+        "selected_option_ids": answer.selected_option_ids,
+        "saved": True
+    }
+
+
 # Submit quiz answers and calculate score
 @router.post(
     "/attempts/{attempt_id}/submit",
@@ -305,6 +483,11 @@ def submit_quiz_answers(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="You must submit exactly one answer for every assigned question"
         )
+    
+    # Remove auto-saved answers before saving final submission
+    db.query(StudentAnswer).filter(
+        StudentAnswer.attempt_id == attempt_id
+    ).delete(synchronize_session=False)
 
     score = 0
 
@@ -329,13 +512,21 @@ def submit_quiz_answers(
         selected_option_ids = answer.selected_option_ids
 
         # Validate the number of selected answers
-        if question.question_type == "single_choice" and len(selected_option_ids) != 1:
+        if (
+            question.question_type == "single_choice"
+            and selected_option_ids
+            and len(selected_option_ids) != 1
+        ):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Single-choice questions require exactly one answer"
             )
 
-        if question.question_type == "multiple_choice" and len(selected_option_ids) < 2:
+        if (
+            question.question_type == "multiple_choice"
+            and selected_option_ids
+            and len(selected_option_ids) < 2
+        ):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Multiple-choice questions require at least two answers"

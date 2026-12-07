@@ -155,7 +155,7 @@ class QuestionResponse(BaseModel):
 
 class QuestionWithOptionsResponse(QuestionResponse):
     options: List[AnswerOptionResponse]
-    
+
 
 # Answer option schemas
 class AnswerOptionUpdate(BaseModel):
@@ -178,7 +178,19 @@ class AnswerOptionResponse(BaseModel):
 # Quiz attempt schemas
 class StudentAnswerCreate(BaseModel):
     question_id: int
-    selected_option_ids: List[int] = Field(min_length=1)
+    selected_option_ids: List[int] = Field(default_factory=list)
+
+    @field_validator("selected_option_ids")
+    @classmethod
+    def validate_unique_options(cls, option_ids: List[int]) -> List[int]:
+        if len(option_ids) != len(set(option_ids)):
+            raise ValueError("Duplicate answer options are not allowed")
+        return option_ids
+
+
+class AutoSaveAnswer(BaseModel):
+    question_id: int
+    selected_option_ids: List[int] = Field(default_factory=list)
 
     @field_validator("selected_option_ids")
     @classmethod
