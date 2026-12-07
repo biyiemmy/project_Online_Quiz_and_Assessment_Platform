@@ -80,17 +80,21 @@ def validate_quiz_readiness(quiz_id: int, db: Session):
 def start_quiz_attempt(
     quiz_id: int,
     user_id: int,
+    invitation_token: str = None,
     db: Session = Depends(get_db)
 ):
     quiz = db.query(Quiz).filter(
-        Quiz.id == quiz_id,
-        (Quiz.is_public == True) | (Quiz.user_id == user_id)
+        Quiz.id == quiz_id
     ).first()
 
-    if not quiz:
+    if not quiz or (
+        not quiz.is_public
+        and quiz.user_id != user_id
+        and quiz.invitation_token != invitation_token
+    ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Quiz not found"
+            detail="Quiz not found or invitation link is invalid"
         )
 
     user = db.query(User).filter(
@@ -157,17 +161,21 @@ def get_quiz_for_taking(
     quiz_id: int,
     user_id: int,
     attempt_id: int,
+    invitation_token: str = None,
     db: Session = Depends(get_db)
 ):
     quiz = db.query(Quiz).filter(
-        Quiz.id == quiz_id,
-        (Quiz.is_public == True) | (Quiz.user_id == user_id)
+        Quiz.id == quiz_id
     ).first()
 
-    if not quiz:
+    if not quiz or (
+        not quiz.is_public
+        and quiz.user_id != user_id
+        and quiz.invitation_token != invitation_token
+    ):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Quiz not found"
+            detail="Quiz not found or invitation link is invalid"
         )
 
     attempt = db.query(QuizAttempt).filter(
@@ -188,7 +196,7 @@ def get_quiz_for_taking(
             detail="This quiz attempt has already been completed"
         )
 
-    # Retrieve the saved question order
+    # Retrieve the saved randomised question order
     attempt_questions = db.query(AttemptQuestion).filter(
         AttemptQuestion.attempt_id == attempt_id
     ).order_by(

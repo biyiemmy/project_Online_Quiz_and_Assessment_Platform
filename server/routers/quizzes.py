@@ -1,3 +1,5 @@
+
+import secrets
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
@@ -67,6 +69,47 @@ def get_quizzes(
     return db.query(Quiz).filter(
         (Quiz.is_public == True) | (Quiz.user_id == user_id)
     ).all()
+
+
+# Generate or regenerate a quiz invitation link
+@router.post("/{quiz_id}/invitation-link")
+def generate_invitation_link(
+    quiz_id: int,
+    user_id: int,
+    db: Session = Depends(get_db)
+):
+    quiz = db.query(Quiz).filter(
+        Quiz.id == quiz_id,
+        Quiz.user_id == user_id
+    ).first()
+
+    if not quiz:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quiz not found or you are not the quiz owner"
+        )
+
+    quiz.invitation_token = secrets.token_urlsafe(32)
+
+    db.commit()
+    db.refresh(quiz)
+
+    return {
+        "message": "Invitation link generated successfully",
+        "quiz_id": quiz.id,
+        "invitation_token": quiz.invitation_token,
+        "start_attempt_endpoint": (
+            f"/quizzes/{quiz.id}/attempts"
+            f"?user_id=STUDENT_USER_ID"
+            f"&invitation_token={quiz.invitation_token}"
+        ),
+        "take_quiz_endpoint": (
+            f"/quizzes/{quiz.id}/take"
+            f"?user_id=STUDENT_USER_ID"
+            f"&attempt_id=ATTEMPT_ID"
+            f"&invitation_token={quiz.invitation_token}"
+        )
+    }
 
 
 # Get one quiz

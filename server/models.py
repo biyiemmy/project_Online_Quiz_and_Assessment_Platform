@@ -13,6 +13,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 
 from database import Base
+import secrets
 
 
 class User(Base):
@@ -57,6 +58,14 @@ class Quiz(Base):
         cascade="all, delete-orphan"
     )
     attempts = relationship("QuizAttempt", back_populates="quiz")
+
+    invitation_token = Column(
+        String(64),
+        unique=True,
+        nullable=True,
+        index=True,
+        default=lambda: secrets.token_urlsafe(32)
+    )
 
 
 class Question(Base):
