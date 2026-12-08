@@ -1,13 +1,13 @@
-// Change API_BASE_URL if the backend runs on a different address or port.
+// Backend address
 const API_BASE_URL = "http://127.0.0.1:8000";
 
-// Endpoint paths. Update these to match the backend once it is ready.
+// Backend endpoint paths
 const ENDPOINTS = {
-  login: "/login",
-  register: "/register",
-  changePassword: "/change-password",
+  login: "/auth/login",
+  register: "/auth/register",
+  changePassword: "/auth/change-password",
   quizzes: "/quizzes",
 };
 
-// Page to open after a successful login.
+// Page to open after successful login
 const HOME_AFTER_LOGIN = "quizzes.html";

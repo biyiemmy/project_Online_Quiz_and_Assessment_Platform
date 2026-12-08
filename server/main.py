@@ -1,7 +1,10 @@
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
 from routers.auth import router as auth_router
-from routers.quizzes import router as quizzes_router   
-from routers.questions import router as questions_router 
+from routers.quizzes import router as quizzes_router
+from routers.questions import router as questions_router
 from routers.attempts import router as attempts_router
 from routers import subjects
 from routers.opentdb import router as opentdb_router
@@ -14,6 +17,18 @@ app = FastAPI(
     title="Online Quiz and Assessment Platform API",
     description="Backend API for creating quizzes, taking assessments, and viewing results.",
     version="1.0.0"
+)
+
+# Allow the local frontend to communicate with the backend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(auth_router)
