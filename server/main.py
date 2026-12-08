@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from routers.auth import router as auth_router
 from routers.quizzes import router as quizzes_router   
 from routers.questions import router as questions_router 
@@ -15,6 +16,19 @@ app = FastAPI(
     description="Backend API for creating quizzes, taking assessments, and viewing results.",
     version="1.0.0"
 )
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 app.include_router(auth_router)
 app.include_router(quizzes_router)
