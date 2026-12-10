@@ -1,0 +1,267 @@
+.details-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding-top: 30px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: var(--accent) !important;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: var(--accent-dark) !important;
+}
+
+.details-card,
+.edit-quiz-card {
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.details-card[hidden],
+.edit-quiz-card[hidden] {
+    display: none;
+}
+
+.details-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.visibility-label {
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #ecfdf3;
+    color: #027a48;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.visibility-label.private {
+    background: #fff4e5;
+    color: #b54708;
+}
+
+.details-card h2 {
+    margin: 0 0 14px;
+    font-size: clamp(24px, 4vw, 32px);
+    line-height: 1.3;
+}
+
+.details-description {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.details-information {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 30px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+
+.information-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.information-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.information-item strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.details-notice {
+    margin-top: 25px;
+    padding: 17px;
+    border-radius: 9px;
+    background: #f0f4ff;
+}
+
+.details-notice strong {
+    font-size: 14px;
+}
+
+.details-notice p {
+    margin: 7px 0 0;
+    color: #52617d;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.details-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.start-quiz-button,
+.edit-quiz-button,
+.save-quiz-button,
+.cancel-edit-button {
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.start-quiz-button {
+    flex: 1;
+    background: var(--accent);
+    color: #fff;
+}
+
+.start-quiz-button:hover,
+.save-quiz-button:hover {
+    background: var(--accent-dark);
+}
+
+.edit-quiz-button {
+    background: #eef2ff;
+    color: var(--accent);
+}
+
+.edit-quiz-button:hover {
+    background: #e0e7ff;
+}
+
+.start-quiz-button:disabled,
+.edit-quiz-button:disabled,
+.save-quiz-button:disabled,
+.cancel-edit-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Edit quiz form */
+
+.edit-quiz-card {
+    margin-top: 24px;
+}
+
+.edit-heading {
+    margin-bottom: 25px;
+}
+
+.edit-heading h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+}
+
+.edit-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 75, 216, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.save-quiz-button {
+    flex: 1;
+    background: var(--accent);
+    color: #fff;
+}
+
+.cancel-edit-button {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.cancel-edit-button:hover {
+    background: #e5e7eb;
+}
+
+@media (max-width: 600px) {
+
+    .details-card,
+    .edit-quiz-card {
+        padding: 22px 18px;
+    }
+
+    .details-information {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .details-top {
+        align-items: flex-start;
+    }
+
+    .details-actions,
+    .edit-actions {
+        flex-direction: column;
+    }
+
+    .start-quiz-button,
+    .edit-quiz-button,
+    .save-quiz-button,
+    .cancel-edit-button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,482 @@
+/* PUBLICA AI QUIZ PLATFORM: LANDING PAGE */
+:root {
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --surface: #f9fafb;
+    --accent: #2f4bd8;
+    --accent-dark: #2339b0;
+    --radius: 10px;
+}
+
+body.landing-page {
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+    color: var(--ink);
+    background: #fff;
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+body.landing-page *,
+body.landing-page *::before,
+body.landing-page *::after {
+    box-sizing: border-box;
+}
+
+body.landing-page a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Header */
+
+.landing-header,
+.landing-main,
+.landing-footer {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-inline: 24px;
+}
+
+.landing-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+}
+
+.landing-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+}
+
+.logo-mark {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 16px;
+}
+
+.landing-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.landing-nav>a:not(.btn):hover {
+    color: var(--accent);
+}
+
+/* Buttons */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-small {
+    height: 38px;
+    padding: 0 16px;
+}
+
+.btn-primary {
+    color: #fff !important;
+    background: var(--accent);
+}
+
+.btn-primary:hover {
+    background: var(--accent-dark);
+}
+
+.btn-secondary {
+    border-color: var(--line);
+}
+
+.btn-secondary:hover {
+    border-color: var(--ink);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Main */
+
+.landing-main {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(32px, 7vh, 72px);
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 64px;
+}
+
+.hero h1 {
+    max-width: 14ch;
+    margin: 0 0 20px;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+
+.hero-content p {
+    max-width: 44ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+/* Quiz preview */
+
+.quiz-preview {
+    width: 100%;
+    max-width: 400px;
+    justify-self: end;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.preview-top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.preview-progress {
+    height: 4px;
+    margin: 14px 0 24px;
+    border-radius: 4px;
+    background: var(--line);
+}
+
+.preview-progress span {
+    display: block;
+    width: 10%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+}
+
+.quiz-preview h2 {
+    margin: 0 0 18px;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.quiz-preview ul {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    list-style: none;
+}
+
+.quiz-preview li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.quiz-preview li b {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.quiz-preview li.selected {
+    border-color: var(--accent);
+    color: var(--ink);
+}
+
+.quiz-preview li.selected b {
+    color: var(--accent);
+}
+
+/* Features */
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+}
+
+.features h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.features p {
+    margin: 0;
+    max-width: 34ch;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+/* Footer */
+
+.landing-footer {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Tablet and mobile: drop the preview so everything fits one screen */
+
+@media (max-width: 860px) {
+    .hero {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-preview {
+        display: none;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 520px) {
+
+    .landing-header,
+    .landing-main,
+    .landing-footer {
+        padding-inline: 20px;
+    }
+
+    .hero-content p {
+        font-size: 15px;
+    }
+
+    .hero-actions .btn {
+        flex: 1;
+    }
+
+    .features p {
+        display: none;
+    }
+}
+
+/* Very short screens: allow scrolling instead of clipping */
+
+@media (max-height: 560px) {
+    body.landing-page {
+        height: auto;
+        min-height: 100dvh;
+        overflow: auto;
+    }
+}
+
+/* ==========================================================
+   AUTH PAGES: login, register, change password
+   ========================================================== */
+
+body.auth-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    color: var(--ink);
+    background: #fff;
+    font-family: "DM Sans", system-ui, sans-serif;
+}
+
+body.auth-page *,
+body.auth-page *::before,
+body.auth-page *::after {
+    box-sizing: border-box;
+}
+
+body.auth-page a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+body.auth-page a:hover {
+    text-decoration: underline;
+}
+
+body.auth-page .landing-logo {
+    color: var(--ink);
+}
+
+body.auth-page .landing-logo:hover {
+    text-decoration: none;
+}
+
+body.auth-page .landing-header {
+    max-width: 1120px;
+}
+
+.auth-main {
+    display: grid;
+    place-items: center;
+    padding: 16px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.auth-card h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.auth-lead {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.field {
+    margin-bottom: 14px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.field input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 75, 216, 0.12);
+}
+
+.btn-block {
+    width: 100%;
+    margin-top: 6px;
+    cursor: pointer;
+}
+
+button.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-switch {
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+/* Alert box used by auth.js (toggle the hidden attribute and notice-* class) */
+
+.notice {
+    margin: 0 0 16px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #25429d;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.notice-success {
+    background: #ecfdf3;
+    color: #146c49;
+}
+
+.notice-error {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.notice-warning {
+    background: #fffaeb;
+    color: #93370d;
+}
+
+.notice[hidden] {
+    display: none;
+}
+
+@media (max-width: 520px) {
+    .auth-card {
+        padding: 24px 20px;
+        border: 0;
+    }
+
+    body.auth-page .landing-header {
+        padding-inline: 20px;
+    }
+}

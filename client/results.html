@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Review your quiz score and answers." />
+    <title>Quiz Results | Publica AI</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/results.css" />
+  </head>
+
+  <body>
+    <div class="results-layout">
+      <aside class="results-sidebar" id="sidebar">
+        <a href="quizzes.html" class="results-brand">
+          <span class="brand-mark">P</span>
+          <span>Publica AI</span>
+        </a>
+
+        <nav class="results-nav">
+          <a href="quizzes.html" class="results-nav-link">
+            <span>▦</span>
+            Dashboard
+          </a>
+
+          <a href="my-attempts.html" class="results-nav-link">
+            <span>◷</span>
+            My Attempts
+          </a>
+
+          <a href="leaderboard.html" class="results-nav-link">
+            <span>▤</span>
+            Leaderboard
+          </a>
+
+          <button
+            type="button"
+            class="results-nav-link signout-link"
+            id="logout-button"
+          >
+            <span>↪</span>
+            Sign out
+          </button>
+        </nav>
+      </aside>
+
+      <div class="results-backdrop" id="sidebar-backdrop"></div>
+
+      <main class="results-main">
+        <header class="results-header">
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <div>
+            <p class="eyebrow">QUIZ RESULTS</p>
+            <h1>Assessment Results</h1>
+            <p class="results-subtitle">Review your performance and answers.</p>
+          </div>
+        </header>
+
+        <section class="results-content">
+          <div class="results-alert" id="results-alert" hidden></div>
+
+          <div class="results-loading" id="results-loading">
+            Loading your results...
+          </div>
+
+          <div id="results-data" hidden>
+            <section class="score-card">
+              <div class="score-heading">
+                <div>
+                  <p class="eyebrow">YOUR PERFORMANCE</p>
+                  <h2 id="quiz-title">Quiz Results</h2>
+                  <p class="score-date" id="submitted-date"></p>
+                </div>
+
+                <div class="score-circle" id="score-circle">
+                  <strong id="score-value">0%</strong>
+                  <span>Score</span>
+                </div>
+              </div>
+
+              <div class="score-summary">
+                <div class="summary-item">
+                  <span class="summary-icon total-icon">Q</span>
+                  <div>
+                    <strong id="total-questions">0</strong>
+                    <span>Total Questions</span>
+                  </div>
+                </div>
+
+                <div class="summary-item">
+                  <span class="summary-icon correct-icon">✓</span>
+                  <div>
+                    <strong id="correct-count">0</strong>
+                    <span>Correct Answers</span>
+                  </div>
+                </div>
+
+                <div class="summary-item">
+                  <span class="summary-icon incorrect-icon">✕</span>
+                  <div>
+                    <strong id="incorrect-count">0</strong>
+                    <span>Incorrect Answers</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="review-section">
+              <div class="review-heading">
+                <div>
+                  <p class="eyebrow">ANSWER REVIEW</p>
+                  <h2>Question Breakdown</h2>
+                </div>
+                <span id="review-count"></span>
+              </div>
+
+              <div class="review-list" id="review-list"></div>
+            </section>
+
+            <div class="results-actions">
+              <a href="quizzes.html" class="dashboard-button">
+                Back to Dashboard
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <footer class="results-footer">Publica AI Quiz Platform</footer>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/results.js"></script>
+  </body>
+</html>

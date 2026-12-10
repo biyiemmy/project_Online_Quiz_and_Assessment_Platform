@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Browse and take available quizzes on Publica AI."
+    />
+    <title>Quiz Dashboard | Publica AI</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+  </head>
+
+  <body class="dashboard-page">
+    <div class="dashboard-layout">
+      <aside class="sidebar" id="sidebar">
+        <a href="quizzes.html" class="logo">
+          <span class="logo-mark">P</span>
+          <span>Publica AI</span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="quizzes.html" data-nav="quizzes.html">
+            <span class="nav-icon">▦</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="create-quiz.html" data-nav="create-quiz.html">
+            <span class="nav-icon">＋</span>
+            <span>Create Quiz</span>
+          </a>
+          <a href="my-attempts.html" data-nav="my-attempts.html">
+            <span class="nav-icon">◷</span>
+            <span>My Attempts</span>
+          </a>
+          <a href="leaderboard.html" data-nav="leaderboard.html">
+            <span class="nav-icon">▤</span>
+            <span>Leaderboard</span>
+          </a>
+        </nav>
+
+        <button type="button" class="logout-button" data-logout>
+          <span class="nav-icon">↪</span>
+          <span>Sign out</span>
+        </button>
+      </aside>
+
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div class="header-left">
+            <button
+              class="menu-toggle"
+              id="menu-toggle"
+              type="button"
+              aria-label="Toggle navigation"
+              aria-expanded="false"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+
+            <div>
+              <p class="eyebrow">QUIZ DASHBOARD</p>
+              <h1>Available Quizzes</h1>
+              <p class="welcome-text">
+                Welcome back, <strong data-user-name>Student</strong>. Choose a
+                quiz and test your knowledge.
+              </p>
+            </div>
+          </div>
+
+          <div class="user-avatar" aria-label="User profile">
+            <span data-user-initial>S</span>
+          </div>
+        </header>
+
+        <section class="dashboard-content">
+          <div class="dashboard-intro">
+            <div>
+              <h2>Explore assessments</h2>
+              <p>Find a quiz and start learning at your own pace.</p>
+            </div>
+
+            <div class="dashboard-actions">
+              <a href="create-quiz.html" class="create-quiz-link">
+                <span aria-hidden="true">+</span>
+                Create Quiz
+              </a>
+
+              <div class="quiz-count">
+                <span id="quiz-count">0</span>
+                <small>Available quizzes</small>
+              </div>
+            </div>
+          </div>
+
+          <div id="dashboard-alert" class="dashboard-alert" hidden></div>
+
+          <div class="quiz-toolbar">
+            <div class="search-box">
+              <label for="quiz-search">Search quizzes</label>
+              <input
+                type="search"
+                id="quiz-search"
+                placeholder="Search by quiz title..."
+              />
+            </div>
+
+            <div class="filter-box">
+              <label for="subject-filter">Filter by subject</label>
+              <select id="subject-filter">
+                <option value="">All subjects</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="quiz-loading" class="loading-state">
+            Loading available quizzes...
+          </div>
+
+          <div id="quiz-list" class="quiz-grid"></div>
+
+          <div id="quiz-empty" class="empty-state" hidden>
+            <div class="empty-icon">?</div>
+            <h3>No quizzes found</h3>
+            <p>There are no quizzes matching your search.</p>
+          </div>
+        </section>
+
+        <footer class="dashboard-footer">Publica AI Quiz Platform</footer>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/dashboard.js"></script>
+  </body>
+</html>

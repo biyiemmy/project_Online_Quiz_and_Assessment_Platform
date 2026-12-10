@@ -153,6 +153,14 @@ class QuestionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class AnswerOptionResponse(BaseModel):
+    id: int
+    question_id: int
+    option_text: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class QuestionWithOptionsResponse(QuestionResponse):
     options: List[AnswerOptionResponse]
 
@@ -165,14 +173,6 @@ class AnswerOptionUpdate(BaseModel):
         max_length=1000
     )
     is_correct: Optional[bool] = None
-
-
-class AnswerOptionResponse(BaseModel):
-    id: int
-    question_id: int
-    option_text: str
-
-    model_config = ConfigDict(from_attributes=True)
 
 
 # Quiz attempt schemas

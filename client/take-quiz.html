@@ -1,0 +1,132 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Take your quiz on the Publica AI Quiz Platform."
+    />
+    <title>Take Quiz | Publica AI</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/take-quiz.css" />
+  </head>
+
+  <body>
+    <div class="take-layout">
+      <aside class="take-sidebar" id="sidebar">
+        <a href="quizzes.html" class="take-brand">
+          <span class="brand-mark">P</span>
+          <span>Publica AI</span>
+        </a>
+
+        <nav class="take-nav">
+          <a href="quizzes.html" class="take-nav-link">
+            <span>▦</span>
+            Dashboard
+          </a>
+
+          <a href="my-attempts.html" class="take-nav-link">
+            <span>◷</span>
+            My Attempts
+          </a>
+
+          <a href="leaderboard.html" class="take-nav-link">
+            <span>▤</span>
+            Leaderboard
+          </a>
+
+          <button
+            type="button"
+            class="take-nav-link signout-link"
+            id="logout-button"
+          >
+            <span>↪</span>
+            Sign out
+          </button>
+        </nav>
+      </aside>
+
+      <div class="take-backdrop" id="sidebar-backdrop"></div>
+
+      <main class="take-main">
+        <header class="take-header">
+          <button
+            type="button"
+            class="menu-toggle"
+            id="menu-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <div>
+            <p class="eyebrow">QUIZ ASSESSMENT</p>
+            <h1 id="quiz-title">Quiz Assessment</h1>
+            <p class="header-description" id="quiz-subtitle">
+              Answer all questions before submitting your attempt.
+            </p>
+          </div>
+        </header>
+
+        <section class="take-content">
+          <div class="assessment-toolbar">
+            <div class="toolbar-item">
+              <span class="toolbar-label">QUESTIONS</span>
+              <strong id="question-count">Loading questions...</strong>
+            </div>
+
+            <div class="timer-display" id="timer-display" aria-live="polite">
+              <span class="timer-label">TIME REMAINING</span>
+              <strong id="timer-countdown">--:--</strong>
+            </div>
+
+            <div class="save-indicator" id="save-status" aria-live="polite">
+              Preparing your attempt...
+            </div>
+          </div>
+
+          <div class="take-alert" id="take-alert" hidden></div>
+
+          <div class="questions-container" id="questions-container">
+            <div class="loading-state">Loading your questions...</div>
+          </div>
+
+          <section class="submit-section" id="submit-section" hidden>
+            <div>
+              <h2>Ready to submit?</h2>
+              <p>
+                Review your answers before submitting. Unanswered questions
+                will be submitted as blank.
+              </p>
+            </div>
+
+            <button type="button" class="submit-button" id="submit-button">
+              Submit Quiz
+            </button>
+          </section>
+
+          <section class="result-panel" id="result-panel" hidden>
+            <div class="result-icon">✓</div>
+            <p class="eyebrow">ATTEMPT SUBMITTED</p>
+            <h2>Your quiz has been submitted</h2>
+            <p id="result-message">
+              Your answers have been received successfully.
+            </p>
+            <a href="quizzes.html" class="result-link">Back to Dashboard</a>
+          </section>
+        </section>
+
+        <footer class="take-footer">Publica AI Quiz Platform</footer>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/take-quiz.js"></script>
+  </body>
+</html>

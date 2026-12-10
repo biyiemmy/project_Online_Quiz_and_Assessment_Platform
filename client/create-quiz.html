@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Create a new quiz on Publica AI." />
+    <title>Create Quiz | Publica AI</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/create-quiz.css" />
+  </head>
+
+  <body class="dashboard-page">
+    <div class="dashboard-layout">
+      <aside class="sidebar" id="sidebar">
+        <a href="quizzes.html" class="logo">
+          <span class="logo-mark">P</span>
+          <span>Publica AI</span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="quizzes.html" data-nav="quizzes.html">
+            <span class="nav-icon">▦</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="create-quiz.html" data-nav="create-quiz.html">
+            <span class="nav-icon">＋</span>
+            <span>Create Quiz</span>
+          </a>
+          <a href="my-attempts.html" data-nav="my-attempts.html">
+            <span class="nav-icon">◷</span>
+            <span>My Attempts</span>
+          </a>
+          <a href="leaderboard.html" data-nav="leaderboard.html">
+            <span class="nav-icon">▤</span>
+            <span>Leaderboard</span>
+          </a>
+        </nav>
+
+        <button type="button" class="logout-button" data-logout>
+          <span class="nav-icon">↪</span>
+          <span>Sign out</span>
+        </button>
+      </aside>
+
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div class="header-left">
+            <button
+              class="menu-toggle"
+              id="menu-toggle"
+              type="button"
+              aria-label="Toggle navigation"
+              aria-expanded="false"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+
+            <div>
+              <p class="eyebrow">QUIZ MANAGEMENT</p>
+              <h1>Create a Quiz</h1>
+              <p class="welcome-text">
+                Welcome back, <strong data-user-name>Student</strong>. Create a
+                new assessment for learners.
+              </p>
+            </div>
+          </div>
+
+          <div class="user-avatar" aria-label="User profile">
+            <span data-user-initial>S</span>
+          </div>
+        </header>
+
+        <section class="dashboard-content create-quiz-content">
+          <div class="create-quiz-intro">
+            <div>
+              <h2>Quiz information</h2>
+              <p>Provide the details for your new quiz.</p>
+            </div>
+
+            <a href="quizzes.html" class="back-link">
+              <span aria-hidden="true">&larr;</span>
+              Back to Dashboard
+            </a>
+          </div>
+
+          <div id="form-alert" class="create-quiz-alert" hidden></div>
+
+          <form id="create-quiz-form" class="create-quiz-form">
+            <div class="form-group">
+              <label for="title">Quiz title <span>*</span></label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="e.g. Introduction to Biology"
+                minlength="3"
+                maxlength="200"
+                required
+              />
+              <small>Enter a title between 3 and 200 characters.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="description">Description</label>
+              <textarea
+                id="description"
+                name="description"
+                rows="4"
+                placeholder="Describe what this quiz is about..."
+              ></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="subject-id">Subject <span>*</span></label>
+                <select id="subject-id" name="subject_id" required>
+                  <option value="">Loading subjects...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="duration">Duration (minutes)</label>
+                <input
+                  type="number"
+                  id="duration"
+                  name="duration_minutes"
+                  min="1"
+                  step="1"
+                  placeholder="e.g. 30"
+                />
+                <small>Leave empty for no time limit.</small>
+              </div>
+            </div>
+
+            <div class="visibility-option">
+              <div>
+                <strong>Make this quiz public</strong>
+                <p>Allow other learners to find and take this quiz.</p>
+              </div>
+
+              <label class="switch">
+                <input type="checkbox" id="is-public" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <a href="quizzes.html" class="cancel-button">Cancel</a>
+
+              <button
+                type="submit"
+                id="submit-button"
+                class="create-button"
+                disabled
+              >
+                Create Quiz
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <footer class="dashboard-footer">Publica AI Quiz Platform</footer>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/create-quiz.js"></script>
+  </body>
+</html>

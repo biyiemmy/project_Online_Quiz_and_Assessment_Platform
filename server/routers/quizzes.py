@@ -138,9 +138,13 @@ def get_quiz(
 def update_quiz(
     quiz_id: int,
     updated_quiz: QuizUpdate,
+    user_id: int,
     db: Session = Depends(get_db)
 ):
-    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+    quiz = db.query(Quiz).filter(
+        Quiz.id == quiz_id,
+        Quiz.user_id == user_id
+    ).first()
 
     if not quiz:
         raise HTTPException(
@@ -178,8 +182,15 @@ def update_quiz(
 
 # Delete a quiz
 @router.delete("/{quiz_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_quiz(quiz_id: int, db: Session = Depends(get_db)):
-    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+def delete_quiz(
+        quiz_id: int,
+        user_id: int,
+        db: Session = Depends(get_db)
+    ):
+    quiz = db.query(Quiz).filter(
+        Quiz.id == quiz_id,
+        Quiz.user_id == user_id
+    ).first()
 
     if not quiz:
         raise HTTPException(

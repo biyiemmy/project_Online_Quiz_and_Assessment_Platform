@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="View your previous quizzes, scores, and assessment results."
+    />
+    <title>My Attempts | Publica AI</title>
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/my-attempts.css" />
+  </head>
+
+  <body class="dashboard-page">
+    <div class="dashboard-layout">
+      <aside class="sidebar" id="sidebar">
+        <a href="quizzes.html" class="logo">
+          <span class="logo-mark">P</span>
+          <span>Publica AI</span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="quizzes.html" data-nav="quizzes.html">
+            <span class="nav-icon">▦</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="create-quiz.html" data-nav="create-quiz.html">
+            <span class="nav-icon">＋</span>
+            <span>Create Quiz</span>
+          </a>
+          <a href="my-attempts.html" data-nav="my-attempts.html">
+            <span class="nav-icon">◷</span>
+            <span>My Attempts</span>
+          </a>
+          <a href="leaderboard.html" data-nav="leaderboard.html">
+            <span class="nav-icon">▤</span>
+            <span>Leaderboard</span>
+          </a>
+        </nav>
+
+        <button type="button" class="logout-button" data-logout>
+          <span class="nav-icon">↪</span>
+          <span>Sign out</span>
+        </button>
+      </aside>
+
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div class="header-left">
+            <button
+              class="menu-toggle"
+              id="menu-toggle"
+              type="button"
+              aria-label="Toggle navigation"
+              aria-expanded="false"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+
+            <div>
+              <p class="eyebrow">QUIZ DASHBOARD</p>
+              <h1>My Attempts</h1>
+            </div>
+          </div>
+
+          <div class="header-user">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <span id="user-name" data-user-name>User</span>
+          </div>
+        </header>
+
+        <section class="dashboard-content attempts-content">
+          <div class="dashboard-intro attempts-intro">
+            <div>
+              <p class="section-eyebrow">YOUR ACTIVITY</p>
+              <h2>Quiz History</h2>
+              <p>
+                Track your previous assessments, review your scores, and
+                continue unfinished attempts.
+              </p>
+            </div>
+
+            <a href="quizzes.html" class="browse-quizzes-link">
+              Browse Quizzes <span>→</span>
+            </a>
+          </div>
+
+          <section class="attempt-summary" aria-label="Attempt statistics">
+            <article class="summary-card">
+              <span class="summary-label">Total Attempts</span>
+              <strong id="total-attempts">0</strong>
+              <span class="summary-description">All quiz attempts</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">Completed</span>
+              <strong id="completed-attempts">0</strong>
+              <span class="summary-description">Submitted assessments</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">In Progress</span>
+              <strong id="pending-attempts">0</strong>
+              <span class="summary-description">Unfinished assessments</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">Average Score</span>
+              <strong id="average-score">—</strong>
+              <span class="summary-description">Completed attempts only</span>
+            </article>
+          </section>
+
+          <section class="attempts-section">
+            <div class="attempts-section-header">
+              <div>
+                <h2>Assessment History</h2>
+                <p>Your previous and ongoing quiz attempts.</p>
+              </div>
+
+              <span class="attempt-count" id="attempt-count">0 attempts</span>
+            </div>
+
+            <div
+              class="attempts-alert"
+              id="attempts-alert"
+              role="alert"
+              hidden
+            ></div>
+
+            <div class="attempts-loading" id="attempts-loading">
+              <span class="loading-spinner"></span>
+              <p>Loading your quiz attempts...</p>
+            </div>
+
+            <div
+              class="attempts-table-wrapper"
+              id="attempts-table-wrapper"
+              hidden
+            >
+              <table class="attempts-table">
+                <thead>
+                  <tr>
+                    <th>Quiz</th>
+                    <th>Questions</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody id="attempts-list"></tbody>
+              </table>
+            </div>
+
+            <div class="attempts-empty" id="attempts-empty" hidden>
+              <div class="empty-icon">◷</div>
+              <h3>No quiz attempts yet</h3>
+              <p>
+                You haven't attempted any quizzes. Browse available quizzes and
+                start your first assessment.
+              </p>
+              <a href="quizzes.html" class="browse-quizzes-link">
+                Explore Quizzes <span>→</span>
+              </a>
+            </div>
+          </section>
+        </section>
+
+        <footer class="dashboard-footer">
+          <p>© 2026 Publica AI Quiz Platform. All rights reserved.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/my-attempts.js"></script>
+  </body>
+</html>

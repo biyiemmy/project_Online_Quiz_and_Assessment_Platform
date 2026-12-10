@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="View and manage quiz information on Publica AI."
+    />
+    <title>Quiz Details | Publica AI</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/quiz-details.css" />
+  </head>
+
+  <body class="dashboard-page">
+    <div class="dashboard-layout">
+      <aside class="sidebar" id="sidebar">
+        <a href="quizzes.html" class="logo">
+          <span class="logo-mark">P</span>
+          <span class="logo-text">Publica AI</span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="quizzes.html">Dashboard</a>
+          <a href="my-attempts.html">My Attempts</a>
+          <a href="leaderboard.html">Leaderboard</a>
+        </nav>
+
+        <button type="button" class="logout-button" data-logout>
+          Sign out
+        </button>
+      </aside>
+
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div class="header-left">
+            <button
+              type="button"
+              class="menu-toggle"
+              id="menu-toggle"
+              aria-label="Toggle navigation menu"
+              aria-controls="sidebar"
+              aria-expanded="true"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+
+            <div>
+              <p class="eyebrow">QUIZ DETAILS</p>
+              <h1>Assessment Overview</h1>
+              <p class="welcome-text">
+                Review the quiz information before starting.
+              </p>
+            </div>
+          </div>
+
+          <div class="user-avatar" aria-label="User profile">
+            <span data-user-initial>S</span>
+          </div>
+        </header>
+
+        <section class="details-content">
+          <a href="quizzes.html" class="back-link">
+            &larr; Back to dashboard
+          </a>
+
+          <div id="details-loading" class="loading-state">
+            Loading quiz details...
+          </div>
+
+          <div id="details-alert" class="dashboard-alert" hidden></div>
+
+          <article id="quiz-details-card" class="details-card" hidden>
+            <div class="details-top">
+              <span id="quiz-subject" class="quiz-subject">Subject</span>
+              <span id="quiz-visibility" class="visibility-label"></span>
+            </div>
+
+            <h2 id="quiz-title"></h2>
+
+            <p id="quiz-description" class="details-description"></p>
+
+            <div class="details-information">
+              <div class="information-item">
+                <span class="information-label">Duration</span>
+                <strong id="quiz-duration"></strong>
+              </div>
+
+              <div class="information-item">
+                <span class="information-label">Created</span>
+                <strong id="quiz-created"></strong>
+              </div>
+
+              <div class="information-item">
+                <span class="information-label">Subject</span>
+                <strong id="quiz-subject-name"></strong>
+              </div>
+            </div>
+
+            <div class="details-notice">
+              <strong>Before you begin</strong>
+              <p>
+                Make sure you are ready before starting. Your attempt will begin
+                immediately, and the timer will start if the quiz has a time
+                limit.
+              </p>
+            </div>
+
+            <div class="details-actions">
+              <button
+                type="button"
+                id="edit-quiz-button"
+                class="edit-quiz-button"
+                hidden
+              >
+                Edit Quiz
+              </button>
+
+              <button
+                type="button"
+                id="start-quiz-button"
+                class="start-quiz-button"
+              >
+                Start Quiz
+              </button>
+            </div>
+          </article>
+
+          <section id="edit-quiz-section" class="edit-quiz-card" hidden>
+            <div class="edit-heading">
+              <h2>Edit Quiz</h2>
+              <p>Update your quiz information below.</p>
+            </div>
+
+            <form id="edit-quiz-form">
+              <div class="form-group">
+                <label for="edit-title">Quiz title</label>
+                <input
+                  type="text"
+                  id="edit-title"
+                  name="title"
+                  minlength="3"
+                  maxlength="200"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="edit-description">Description</label>
+                <textarea
+                  id="edit-description"
+                  name="description"
+                  rows="4"
+                  placeholder="Describe this quiz..."
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="edit-subject">Subject</label>
+                <select id="edit-subject" name="subject_id" required>
+                  <option value="">Loading subjects...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="edit-duration">Duration (minutes)</label>
+                <input
+                  type="number"
+                  id="edit-duration"
+                  name="duration_minutes"
+                  min="1"
+                  placeholder="Leave empty for no time limit"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="edit-visibility">Quiz visibility</label>
+                <select id="edit-visibility" name="is_public" required>
+                  <option value="true">Public</option>
+                  <option value="false">Private</option>
+                </select>
+              </div>
+
+              <div class="edit-actions">
+                <button
+                  type="submit"
+                  id="save-quiz-button"
+                  class="save-quiz-button"
+                >
+                  Save Changes
+                </button>
+
+                <button
+                  type="button"
+                  id="cancel-edit-button"
+                  class="cancel-edit-button"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <footer class="dashboard-footer">Publica AI Quiz Platform</footer>
+      </main>
+    </div>
+
+    <button
+      type="button"
+      class="sidebar-backdrop"
+      id="sidebar-backdrop"
+      aria-label="Close navigation menu"
+      tabindex="-1"
+    ></button>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/quiz-details.js"></script>
+  </body>
+</html>
+  

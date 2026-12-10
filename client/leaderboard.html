@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="View student rankings and top performers on Publica AI."
+    />
+    <title>Leaderboard | Publica AI</title>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/leaderboard.css" />
+  </head>
+
+  <body class="dashboard-page">
+    <div class="dashboard-layout">
+      <aside class="sidebar" id="sidebar">
+        <a href="quizzes.html" class="logo">
+          <span class="logo-mark">P</span>
+          <span>Publica AI</span>
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="quizzes.html" data-nav="quizzes.html">
+            <span class="nav-icon">▦</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="create-quiz.html" data-nav="create-quiz.html">
+            <span class="nav-icon">＋</span>
+            <span>Create Quiz</span>
+          </a>
+          <a href="my-attempts.html" data-nav="my-attempts.html">
+            <span class="nav-icon">◷</span>
+            <span>My Attempts</span>
+          </a>
+          <a href="leaderboard.html" data-nav="leaderboard.html">
+            <span class="nav-icon">▤</span>
+            <span>Leaderboard</span>
+          </a>
+        </nav>
+
+        <button type="button" class="logout-button" data-logout>
+          <span class="nav-icon">↪</span>
+          <span>Sign out</span>
+        </button>
+      </aside>
+
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+      <main class="dashboard-main">
+        <header class="dashboard-header">
+          <div class="header-left">
+            <button
+              class="menu-toggle"
+              id="menu-toggle"
+              type="button"
+              aria-label="Toggle navigation"
+              aria-expanded="false"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+
+            <div>
+              <p class="eyebrow">QUIZ DASHBOARD</p>
+              <h1>Leaderboard</h1>
+            </div>
+          </div>
+
+          <div class="header-user">
+            <div class="user-avatar" id="user-avatar">U</div>
+            <span id="user-name" data-user-name>User</span>
+          </div>
+        </header>
+
+        <section class="dashboard-content leaderboard-content">
+          <div class="leaderboard-intro">
+            <div>
+              <p class="section-eyebrow">STUDENT PERFORMANCE</p>
+              <h2 id="leaderboard-title">Global Leaderboard</h2>
+              <p id="leaderboard-description">
+                Discover the top-performing students and see how you rank
+                against other learners.
+              </p>
+            </div>
+
+            <a href="quizzes.html" class="browse-quizzes-link">
+              Browse Quizzes <span>→</span>
+            </a>
+          </div>
+
+          <section class="leaderboard-filter">
+            <div class="leaderboard-filter-heading">
+              <label for="leaderboard-scope">Leaderboard category</label>
+              <p>Choose whether to view overall or quiz-specific rankings.</p>
+            </div>
+
+            <select id="leaderboard-scope" class="leaderboard-select">
+              <option value="global">Global Leaderboard</option>
+              <option value="quiz">Quiz-specific Leaderboard</option>
+            </select>
+
+            <div id="quiz-selector-wrapper" hidden>
+              <label for="quiz-selector">Select a quiz</label>
+              <select id="quiz-selector" class="leaderboard-select">
+                <option value="">Loading quizzes...</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="leaderboard-summary">
+            <article class="leaderboard-summary-card">
+              <span class="summary-label">Total Students</span>
+              <strong id="total-students">0</strong>
+              <span class="summary-description">Ranked participants</span>
+            </article>
+
+            <article class="leaderboard-summary-card">
+              <span class="summary-label" id="completed-label">
+                Completed Attempts
+              </span>
+              <strong id="total-completed">0</strong>
+              <span class="summary-description">Submitted assessments</span>
+            </article>
+
+            <article class="leaderboard-summary-card">
+              <span class="summary-label">Top Average Score</span>
+              <strong id="top-average">—</strong>
+              <span class="summary-description">Highest student average</span>
+            </article>
+
+            <article class="leaderboard-summary-card">
+              <span class="summary-label">Your Position</span>
+              <strong id="my-rank">—</strong>
+              <span class="summary-description">Your ranking</span>
+            </article>
+          </section>
+
+          <section class="podium-section">
+            <div class="section-heading">
+              <div>
+                <h2>Top Performers</h2>
+                <p id="podium-description">Meet the highest-ranked students.</p>
+              </div>
+            </div>
+
+            <div
+              class="leaderboard-alert"
+              id="leaderboard-alert"
+              role="alert"
+              hidden
+            ></div>
+
+            <div class="leaderboard-loading" id="leaderboard-loading">
+              <!-- <span class="loading-spinner"></span>
+              <p>Loading leaderboard...</p> -->
+            </div>
+
+            <div class="podium" id="podium" hidden>
+              <article class="podium-card second-place" id="podium-second">
+                <div class="podium-rank">2</div>
+                <div class="podium-avatar" id="second-avatar">—</div>
+                <h3 id="second-name">—</h3>
+                <p class="podium-score" id="second-score">—</p>
+                <span class="podium-caption">Average Score</span>
+                <div class="podium-base">2nd Place</div>
+              </article>
+
+              <article class="podium-card first-place" id="podium-first">
+                <div class="crown">♛</div>
+                <div class="podium-rank">1</div>
+                <div class="podium-avatar" id="first-avatar">—</div>
+                <h3 id="first-name">—</h3>
+                <p class="podium-score" id="first-score">—</p>
+                <span class="podium-caption">Average Score</span>
+                <div class="podium-base">1st Place</div>
+              </article>
+
+              <article class="podium-card third-place" id="podium-third">
+                <div class="podium-rank">3</div>
+                <div class="podium-avatar" id="third-avatar">—</div>
+                <h3 id="third-name">—</h3>
+                <p class="podium-score" id="third-score">—</p>
+                <span class="podium-caption">Average Score</span>
+                <div class="podium-base">3rd Place</div>
+              </article>
+            </div>
+
+            <div class="leaderboard-empty" id="leaderboard-empty" hidden>
+              <div class="empty-icon">▤</div>
+              <h3 id="empty-title">No rankings available yet</h3>
+              <p id="empty-description">
+                Students will appear here after completing their first quiz.
+              </p>
+              <a href="quizzes.html" class="browse-quizzes-link">
+                Explore Quizzes <span>→</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="rankings-section">
+            <div class="rankings-header">
+              <div>
+                <h2>Student Rankings</h2>
+                <p id="rankings-description">
+                  Overall performance across completed assessments.
+                </p>
+              </div>
+
+              <span class="ranking-count" id="ranking-count"> 0 students </span>
+            </div>
+
+            <div
+              class="rankings-table-wrapper"
+              id="rankings-table-wrapper"
+              hidden
+            >
+              <table class="rankings-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Student</th>
+                    <th id="completed-column">Quizzes Completed</th>
+                    <th>Average Score</th>
+                    <th>Highest Score</th>
+                  </tr>
+                </thead>
+
+                <tbody id="rankings-list"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <footer class="dashboard-footer">
+          <p>© 2026 Publica AI Quiz Platform. All rights reserved.</p>
+        </footer>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/leaderboard.js"></script>
+  </body>
+</html>
